@@ -950,6 +950,37 @@ const adminValidators = {
   ],
 };
 
+const leadValidators = {
+  createLead: [
+    body('name')
+      .trim()
+      .notEmpty().withMessage('Name is required')
+      .isLength({ max: 120 }).withMessage('Name must not exceed 120 characters'),
+    body('email')
+      .trim()
+      .notEmpty().withMessage('Email is required')
+      .isEmail().withMessage('Valid email address is required')
+      .isLength({ max: 254 }).withMessage('Email must not exceed 254 characters')
+      .normalizeEmail(PRESERVE_EMAIL_OPTS),
+    body('phone')
+      .trim()
+      .notEmpty().withMessage('Phone number is required')
+      .isLength({ min: 6, max: 30 }).withMessage('Phone number must be 6 to 30 characters'),
+    body('company_name')
+      .trim()
+      .notEmpty().withMessage('Company name is required')
+      .isLength({ max: 160 }).withMessage('Company name must not exceed 160 characters'),
+    body('team_size')
+      .optional({ nullable: true, checkFalsy: true })
+      .trim()
+      .isLength({ max: 40 }).withMessage('team_size must not exceed 40 characters'),
+    body('notes')
+      .optional({ nullable: true, checkFalsy: true })
+      .trim()
+      .isLength({ max: 1000 }).withMessage('Notes must not exceed 1000 characters'),
+  ],
+};
+
 module.exports = {
   validate,
   imageUrlOrDataUriValidator,
@@ -963,4 +994,5 @@ module.exports = {
   hrValidators,
   onboardingValidators,
   adminValidators,
+  leadValidators,
 };

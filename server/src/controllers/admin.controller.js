@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const prisma = require('../utils/prisma');
 const { successResponse, errorResponse } = require('../utils/response.utils');
 const { recordAuditLog, getClientIp } = require('../utils/audit.utils');
+const { getAllowedClientIds } = require('../middlewares/clientAccess.middleware');
 const {
   FEATURE_DEFINITIONS,
   sanitizeFeatureFlags,
@@ -15,6 +16,10 @@ const {
  * High-level system statistics and overview metrics
  */
 async function getStats(req, res) {
+  const allowedIds = await getAllowedClientIds(req.user);
+  if (allowedIds !== null) {
+    return errorResponse(res, 'Only unrestricted administrators can view global system stats.', 403);
+  }
   const [totalUsers, totalClients, totalEmployees, totalPayrollRuns, finalizedRuns] = await Promise.all([
     prisma.user.count(),
     prisma.client.count({ where: { is_active: true } }),
@@ -46,6 +51,10 @@ async function getStats(req, res) {
  * List all users with activity counts
  */
 async function getUsers(req, res) {
+  const allowedIds = await getAllowedClientIds(req.user);
+  if (allowedIds !== null) {
+    return errorResponse(res, 'Only unrestricted administrators can list all system users.', 403);
+  }
   const [users, accessRows] = await Promise.all([
     prisma.user.findMany({
       select: {
@@ -217,7 +226,9 @@ async function updateUser(req, res) {
  * Summary of all clients with active employee count, structure version, latest payroll run
  */
 async function getClientsSummary(req, res) {
+  const allowedIds = await getAllowedClientIds(req.user);
   const clients = await prisma.client.findMany({
+    where: allowedIds !== null ? { id: { in: allowedIds } } : undefined,
     include: {
       _count: {
         select: {
@@ -270,6 +281,10 @@ async function getClientsSummary(req, res) {
  * Recent system events (payroll runs and salary revisions)
  */
 async function getAuditLogs(req, res) {
+  const allowedIds = await getAllowedClientIds(req.user);
+  if (allowedIds !== null) {
+    return errorResponse(res, 'Only unrestricted administrators can view global audit logs.', 403);
+  }
   const [recentPayroll, recentSalaries, persistedAudits] = await Promise.all([
     prisma.payrollRun.findMany({
       take: 15,
@@ -484,6 +499,10 @@ async function updateSystemConfig(req, res) {
  */
 async function updateClientFeatures(req, res) {
   const { id } = req.params;
+  const allowedIds = await getAllowedClientIds(req.user);
+  if (allowedIds !== null && !allowedIds.includes(id)) {
+    return errorResponse(res, 'Access denied for this client organization.', 403);
+  }
   const client = await prisma.client.findUnique({ where: { id } });
   if (!client || !client.is_active) {
     return errorResponse(res, 'Client not found.', 404);
@@ -536,6 +555,10 @@ async function updateClientFeatures(req, res) {
  * Assign or clear client access scope for an ADMIN/VIEWER user.
  */
 async function updateUserClients(req, res) {
+  const allowedIds = await getAllowedClientIds(req.user);
+  if (allowedIds !== null) {
+    return errorResponse(res, 'Only unrestricted administrators can manage user client access.', 403);
+  }
   const { id } = req.params;
   const { client_ids = [], role_scope = null } = req.body;
 

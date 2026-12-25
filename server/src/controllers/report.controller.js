@@ -1,6 +1,7 @@
 const prisma = require('../utils/prisma');
 const { successResponse, errorResponse } = require('../utils/response.utils');
 const { getAllowedClientIds } = require('../middlewares/clientAccess.middleware');
+const { sanitizeCsvCell, sanitizeFilename } = require('../utils/csv.utils');
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -423,8 +424,8 @@ async function exportPayRegisterCSV(req, res) {
     }
   }
 
-  const csv = rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
-  const filename = `pay_register_${year || 'all'}_${month || 'all'}.csv`;
+  const csv = rows.map((r) => r.map(sanitizeCsvCell).join(',')).join('\n');
+  const filename = sanitizeFilename(`pay_register_${year || 'all'}_${month || 'all'}.csv`);
 
   res.setHeader('Content-Type', 'text/csv');
   res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);

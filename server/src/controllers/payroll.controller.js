@@ -11,6 +11,7 @@ const {
 const { generateBankAdviceExport } = require('../services/bankAdvice.service');
 const { sanitizeEmployeeForRole } = require('../utils/masking.utils');
 const { recordAuditLog, getClientIp } = require('../utils/audit.utils');
+const { sanitizeCsvCell, sanitizeFilename } = require('../utils/csv.utils');
 const { getSystemConfig, resolveFeatures } = require('../config/features');
 const { sendPayslipEmail, isEmailConfigured } = require('../services/email.service');
 const { getAllowedClientIds } = require('../middlewares/clientAccess.middleware');
@@ -818,8 +819,8 @@ async function exportPayrollCSV(req, res) {
     ]);
   }
 
-  const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-  const filename = `payroll_${run.client.name}_${monthName(run.month)}_${run.year}.csv`;
+  const csv = rows.map((r) => r.map(sanitizeCsvCell).join(',')).join('\n');
+  const filename = sanitizeFilename(`payroll_${run.client.name}_${monthName(run.month)}_${run.year}.csv`);
 
   res.setHeader('Content-Type', 'text/csv');
   res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
@@ -889,7 +890,7 @@ async function exportBankAdvice(req, res) {
     return successResponse(res, result.summary);
   }
 
-  const filename = `bank_advice_${format.toLowerCase()}_${run.client.name}_${monthName(run.month)}_${run.year}.csv`;
+  const filename = sanitizeFilename(`bank_advice_${format.toLowerCase()}_${run.client.name}_${monthName(run.month)}_${run.year}.csv`);
   res.setHeader('Content-Type', 'text/csv');
   res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
   return res.send(result.csv);

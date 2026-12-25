@@ -5,8 +5,10 @@
  * via their own Corporate NetBanking portal without relying on a 3rd-party wallet.
  */
 
+const { sanitizeCsvCell } = require('../utils/csv.utils');
+
 function escapeCsv(val) {
-  return `"${String(val ?? '').replace(/"/g, '""')}"`;
+  return sanitizeCsvCell(val);
 }
 
 function resolveTransferMode(amount, bankName) {

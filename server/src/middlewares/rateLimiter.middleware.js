@@ -35,4 +35,15 @@ const resetPasswordLimiter = rateLimit({
   message: { success: false, message: 'Too many password reset attempts, please try again in an hour.' },
 });
 
-module.exports = { globalLimiter, loginLimiter, resetPasswordLimiter };
+/**
+ * Public lead inquiry rate limiter — 15 submissions per 15 min per IP
+ */
+const leadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many inquiry submissions, please try again later.' },
+});
+
+module.exports = { globalLimiter, loginLimiter, resetPasswordLimiter, leadLimiter };

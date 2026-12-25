@@ -278,18 +278,30 @@ export function printElement(element, title = 'Payslip') {
     </style>
   `;
 
+  const escapeHtml = (str) =>
+    String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+  const safeTitle = escapeHtml(title);
+  const clone = element.cloneNode(true);
+  clone.querySelectorAll('script').forEach((node) => node.remove());
+
   doc.open();
   doc.write(`
     <!DOCTYPE html>
     <html>
       <head>
         <meta charset="utf-8" />
-        <title>${title}</title>
+        <title>${safeTitle}</title>
         ${styles}
         ${printCSS}
       </head>
       <body>
-        ${element.innerHTML}
+        ${clone.innerHTML}
       </body>
     </html>
   `);
