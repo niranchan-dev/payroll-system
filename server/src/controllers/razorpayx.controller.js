@@ -11,6 +11,7 @@ const { calculateSalaryComponents } = require('../services/salary.service');
 const { generateBankAdviceExport } = require('../services/bankAdvice.service');
 const { sendStatusNotificationEmail } = require('../services/email.service');
 const { recordAuditLog, getClientIp } = require('../utils/audit.utils');
+const { sanitizeFilename } = require('../utils/csv.utils');
 
 const TDS_DEFAULT_RATES = {
   '194J': 10,
@@ -801,7 +802,7 @@ async function getForm24Q(req, res) {
   const result = generateForm24QData({ client, runs, quarter, fy });
 
   if (String(format).toLowerCase() === 'csv') {
-    const filename = `form24q_${fy}_${quarter}_${client.name.replace(/\s+/g, '_')}.csv`;
+    const filename = sanitizeFilename(`form24q_${fy}_${quarter}_${client.name}.csv`);
     res.setHeader('Content-Type', 'text/csv');
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     return res.send(result.csv);
@@ -819,7 +820,7 @@ async function downloadESICReturnCSV(req, res) {
   if (!run) return errorResponse(res, 'Payroll run not found. Provide runId or month and year.', 404);
 
   const csv = generateESICReturnCSV({ client, entries: run.entries || [], month: run.month, year: run.year });
-  const filename = `esic_return_${run.month}_${run.year}_${client.name.replace(/\s+/g, '_')}.csv`;
+  const filename = sanitizeFilename(`esic_return_${run.month}_${run.year}_${client.name}.csv`);
   res.setHeader('Content-Type', 'text/csv');
   res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
   return res.send(csv);
@@ -834,7 +835,7 @@ async function downloadPTReturnCSV(req, res) {
   if (!run) return errorResponse(res, 'Payroll run not found. Provide runId or month and year.', 404);
 
   const csv = generatePTReturnCSV({ client, entries: run.entries || [], month: run.month, year: run.year });
-  const filename = `pt_return_${run.month}_${run.year}_${client.name.replace(/\s+/g, '_')}.csv`;
+  const filename = sanitizeFilename(`pt_return_${run.month}_${run.year}_${client.name}.csv`);
   res.setHeader('Content-Type', 'text/csv');
   res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
   return res.send(csv);

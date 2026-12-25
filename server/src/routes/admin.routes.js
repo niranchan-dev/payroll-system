@@ -22,10 +22,10 @@ router.use(requireRole('SUPER_ADMIN', 'ADMIN'));
 
 router.get('/stats', getStats);
 router.get('/users', getUsers);
-router.post('/users', createUser);
-router.patch('/users/:id', updateUser);
+router.post('/users', validate(adminValidators.createUser), createUser);
+router.patch('/users/:id', validate(adminValidators.updateUser), updateUser);
 router.put('/users/:id/clients', validate(adminValidators.updateUserClients), updateUserClients);
-router.post('/users/:id/reset-password', resetUserPassword);
+router.post('/users/:id/reset-password', validate(adminValidators.resetUserPassword), resetUserPassword);
 router.get('/clients-summary', getClientsSummary);
 router.patch('/clients/:id/features', validate(adminValidators.updateClientFeatures), updateClientFeatures);
 router.get('/system-config', getSystemConfig);

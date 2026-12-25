@@ -948,6 +948,48 @@ const adminValidators = {
     body('client_ids.*')
       .isUUID().withMessage('Each client_id must be a valid UUID'),
   ],
+  createUser: [
+    body('name')
+      .trim()
+      .notEmpty().withMessage('Name is required')
+      .isLength({ max: 120 }).withMessage('Name must not exceed 120 characters'),
+    body('email')
+      .trim()
+      .notEmpty().withMessage('Email is required')
+      .isEmail().withMessage('Valid email address is required')
+      .normalizeEmail(PRESERVE_EMAIL_OPTS),
+    body('password')
+      .notEmpty().withMessage('Password is required')
+      .isLength({ min: 6, max: 128 }).withMessage('Password must be 6 to 128 characters'),
+    body('role')
+      .optional()
+      .isIn(['SUPER_ADMIN', 'ADMIN', 'VIEWER', 'EMPLOYEE']).withMessage('Invalid role'),
+    body('employee_id')
+      .optional({ nullable: true, checkFalsy: true })
+      .isUUID().withMessage('employee_id must be a valid UUID'),
+  ],
+  updateUser: [
+    param('id')
+      .isUUID().withMessage('Invalid user ID format (must be UUID)'),
+    body('name')
+      .optional()
+      .trim()
+      .notEmpty().withMessage('Name cannot be empty')
+      .isLength({ max: 120 }).withMessage('Name must not exceed 120 characters'),
+    body('role')
+      .optional()
+      .isIn(['SUPER_ADMIN', 'ADMIN', 'VIEWER', 'EMPLOYEE']).withMessage('Invalid role'),
+    body('is_active')
+      .optional()
+      .isBoolean().withMessage('is_active must be a boolean'),
+  ],
+  resetUserPassword: [
+    param('id')
+      .isUUID().withMessage('Invalid user ID format (must be UUID)'),
+    body('password')
+      .notEmpty().withMessage('Password is required')
+      .isLength({ min: 6, max: 128 }).withMessage('Password must be 6 to 128 characters'),
+  ],
 };
 
 const leadValidators = {
